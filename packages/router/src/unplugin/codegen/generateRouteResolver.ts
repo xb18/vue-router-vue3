@@ -353,15 +353,17 @@ function generatePathCode(
     ${node.endsWithSplat || trailingSlash === 'ignore' ? 'null,' : trailingSlash === 'always' ? 'true,' : '/* trailingSlash */'}
   ),`
   } else {
+    // case and trailing slash do not matter for the root path
+    const isRoot = fullPath === '/'
     const args = [
       toStringLiteral(
         trailingSlash === 'always' ? joinPath(fullPath, '/') : fullPath
       ),
+      String(!isRoot && !node.options.caseSensitive),
+      !isRoot && trailingSlash === 'ignore' ? 'null' : 'false',
     ]
-    if (!node.options.caseSensitive || trailingSlash === 'ignore') {
-      args.push(String(!node.options.caseSensitive))
-    }
-    if (trailingSlash === 'ignore') args.push('null')
+    // omit trailing default args to keep the generated code small
+    while (args.length > 1 && args.at(-1) === 'false') args.pop()
     return `path: new MatcherPatternPathStatic(${args.join(', ')}),`
   }
 }
