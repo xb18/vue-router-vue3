@@ -2092,7 +2092,7 @@ describe('trailingSlash', () => {
       "
       const __route_0 = normalizeRouteRecord({
         name: '/',
-        path: new MatcherPatternPathStatic('/'),
+        path: new MatcherPatternPathStatic('/', false, null),
         components: {
           'default': () => import('index.vue')
         },
@@ -2115,12 +2115,7 @@ describe('trailingSlash', () => {
 
       const __route_2 = normalizeRouteRecord({
         name: '/users',
-        path: new MatcherPatternPathDynamic(
-          /^\\/users\\/?$/,
-          {},
-          ["users"],
-          null,
-        ),
+        path: new MatcherPatternPathStatic('/users', false, null),
         components: {
           'default': () => import('users.vue')
         },

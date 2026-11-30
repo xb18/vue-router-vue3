@@ -345,8 +345,7 @@ function generatePathCode(
   const params = node.pathParams
   const { fullPath } = node
   const { trailingSlash } = node.options
-  // the static matcher is strict, it cannot ignore the trailing slash
-  if (params.length > 0 || (trailingSlash === 'ignore' && fullPath !== '/')) {
+  if (params.length > 0) {
     return `path: new MatcherPatternPathDynamic(
     ${node.regexp},
     ${generatePathParamsOptions(params, importsMap, paramParsersMap)},
@@ -354,9 +353,16 @@ function generatePathCode(
     ${node.endsWithSplat || trailingSlash === 'ignore' ? 'null,' : trailingSlash === 'always' ? 'true,' : '/* trailingSlash */'}
   ),`
   } else {
-    return `path: new MatcherPatternPathStatic(${toStringLiteral(
-      trailingSlash === 'always' ? joinPath(fullPath, '/') : fullPath
-    )}${node.options.caseSensitive ? '' : ', true'}),`
+    const args = [
+      toStringLiteral(
+        trailingSlash === 'always' ? joinPath(fullPath, '/') : fullPath
+      ),
+    ]
+    if (!node.options.caseSensitive || trailingSlash === 'ignore') {
+      args.push(String(!node.options.caseSensitive))
+    }
+    if (trailingSlash === 'ignore') args.push('null')
+    return `path: new MatcherPatternPathStatic(${args.join(', ')}),`
   }
 }
 
